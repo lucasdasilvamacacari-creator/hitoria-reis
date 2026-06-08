@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#c8b89a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Revisão Lucas M">
+<link rel="manifest" href="#" id="manifestPlaceholder">
+<title>Revisão — Lucas M</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root {
+    --beige-50: #faf6f0;
+    --beige-100: #f2ead8;
+    --beige-200: #e8d9be;
+    --beige-300: #d4bc96;
+    --beige-400: #c8b89a; /* primary */
+    --brown-700: #6b4c2a;
+    --brown-800: #4a3018;
+    --brown-900: #2e1d0a;
+    --cream: #fdf9f3;
+    --accent: #8b5e3c;
+    --accent2: #b07d4a;
+    --text: #2e1d0a;
+    --muted: #7a6248;
+    --gold: #c9973a;
+    --correct: #3a7a4a;
+    --wrong: #9a3a2e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--beige-50);
+    font-family: 'Lora', Georgia, serif;
+    color: var(--text);
+    min-height: 100vh;
+  }
+  .playfair { font-family: 'Playfair Display', serif; }
+
+  /* ── HEADER ── */
+  header {
+    background: linear-gradient(135deg, var(--brown-800) 0%, var(--accent) 60%, var(--beige-300) 100%);
+    padding: 2.5rem 1.2rem 2rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  header h1 {
+    font-size: clamp(1.7rem, 6vw, 2.8rem);
+    color: var(--cream);
+    letter-spacing: 0.04em;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.25);
+    position: relative;
+  }
+  header p {
+    color: var(--beige-200);
+    font-size: 0.85rem;
+    margin-top: 0.4rem;
+    font-style: italic;
+    position: relative;
+  }
+
+  /* ── SECTION CARD ── */
+  .section-card {
+    background: var(--cream);
+    border: 1.5px solid var(--beige-200);
+    border-radius: 16px;
+    margin: 1.2rem 1rem;
+    overflow: hidden;
+    box-shadow: 0 4px 18px rgba(107,76,42,0.07);
+    transition: box-shadow .2s;
+  }
+  .section-card:hover { box-shadow: 0 8px 28px rgba(107,76,42,0.13); }
+
+  .section-btn {
+    width: 100%;
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem 1.4rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--brown-800);
+    text-align: left;
+    gap: 0.8rem;
+    transition: background .18s;
+  }
+  .section-btn:hover { background: var(--beige-100); }
+  .section-btn .icon {
+    font-size: 1.3rem;
+    background: var(--beige-200);
+    border-radius: 50%;
+    width: 2.2rem;
+    height: 2.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .section-btn .arrow {
+    color: var(--accent);
+    font-size: 1.1rem;
+    transition: transform .25s;
+    flex-shrink: 0;
+  }
+  .section-btn.open .arrow { transform: rotate(180deg); }
+
+  .section-body {
+    display: none;
+    padding: 0 1.2rem 1.4rem;
+    border-top: 1px solid var(--beige-200);
+    animation: fadeDown .22s ease;
+  }
+  .section-body.open { display: block; }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── CONTENT STYLING ── */
+  .topic-block {
+    margin-top: 1rem;
+  }
+  .topic-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--accent);
+    border-left: 3px solid var(--gold);
+    padding-left: 0.6rem;
+    margin-bottom: 0.5rem;
+    margin-top: 1rem;
+  }
+  .content-list {
+    list-style: none;
+    padding: 0;
+  }
+  .content-list li {
+    font-size: 0.88rem;
+    color: var(--brown-700);
+    line-height: 1.7;
+    padding: 0.25rem 0 0.25rem 1.2rem;
+    position: relative;
+  }
+  .content-list li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    color: var(--gold);
+    font-size: 0.75rem;
+    top: 0.35rem;
+  }
+  .content-list li.sub {
+    padding-left: 2rem;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+  .content-list li.sub::before { content: '◦'; color: var(--beige-300); }
+  .tag {
+    display: inline-block;
+    background: var(--beige-100);
+    border: 1px solid var(--beige-300);
+    border-radius: 20px;
+    font-size: 0.72rem;
+    padding: 0.15rem 0.55rem;
+    color: var(--accent);
+    font-weight: 600;
+    margin: 0.1rem 0.1rem 0 0;
+    vertical-align: middle;
+  }
+  .note-box {
+    background: var(--beige-100);
+    border: 1px dashed var(--beige-300);
+    border-radius: 10px;
+    padding: 0.7rem 0.9rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+    font-style: italic;
+    margin-top: 0.8rem;
+  }
+  .diagram {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+    margin: 0.6rem 0;
+    font-size: 0.8rem;
+    color: var(--brown-700);
+  }
+  .diagram .box {
+    background: var(--beige-200);
+    border: 1.5px solid var(--beige-300);
+    border-radius: 8px;
+    padding: 0.3rem 0.6rem;
+    font-weight: 600;
+    font-size: 0.78rem;
+  }
+  .diagram .arrow-r { color: var(--accent); font-size: 1rem; }
+
+  /* ── QUIZ ── */
+  .quiz-section {
+    background: linear-gradient(135deg, var(--brown-800), var(--accent));
+    border-radius: 16px;
+    margin: 1.2rem 1rem;
+    padding: 1.4rem 1.2rem;
+    color: var(--cream);
+    box-shadow: 0 4px 20px rgba(107,76,42,0.2);
+  }
+  .quiz-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    margin-bottom: 0.3rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .quiz-section p.sub {
+    font-size: 0.8rem;
+    color: var(--beige-200);
+    margin-bottom: 1rem;
+    font-style: italic;
+  }
+  .quiz-start-btn {
+    background: var(--gold);
+    color: var(--brown-900);
+    border: none;
+    border-radius: 30px;
+    padding: 0.7rem 2rem;
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: background .18s, transform .15s;
+    display: block;
+    width: 100%;
+    margin-top: 0.5rem;
+  }
+  .quiz-start-btn:hover { background: var(--beige-200); transform: scale(1.02); }
+
+  #quizContainer {
+    background: var(--cream);
+    border-radius: 14px;
+    padding: 1.2rem;
+    margin-top: 1rem;
+  }
+  .quiz-q-num {
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-style: italic;
+    margin-bottom: 0.4rem;
+  }
+  .quiz-question {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.98rem;
+    color: var(--brown-900);
+    margin-bottom: 1rem;
+    line-height: 1.5;
+  }
+  .quiz-options { display: flex; flex-direction: column; gap: 0.55rem; }
+  .quiz-opt-btn {
+    background: var(--beige-100);
+    border: 1.5px solid var(--beige-200);
+    border-radius: 10px;
+    padding: 0.7rem 1rem;
+    font-family: 'Lora', serif;
+    font-size: 0.84rem;
+    color: var(--brown-700);
+    text-align: left;
+    cursor: pointer;
+    transition: background .15s, border-color .15s;
+  }
+  .quiz-opt-btn:hover:not(:disabled) { background: var(--beige-200); border-color: var(--beige-300); }
+  .quiz-opt-btn.correct { background: #d4edda; border-color: var(--correct); color: var(--correct); font-weight: 600; }
+  .quiz-opt-btn.wrong { background: #f8d7da; border-color: var(--wrong); color: var(--wrong); }
+  .quiz-opt-btn:disabled { cursor: default; }
+  .quiz-feedback {
+    margin-top: 0.8rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    padding: 0.6rem 0.9rem;
+    border-radius: 8px;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok { background: #d4edda; color: var(--correct); }
+  .quiz-feedback.err { background: #f8d7da; color: var(--wrong); }
+  .quiz-next-btn {
+    margin-top: 0.9rem;
+    background: var(--accent);
+    color: var(--cream);
+    border: none;
+    border-radius: 30px;
+    padding: 0.6rem 1.8rem;
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    display: none;
+    width: 100%;
+    transition: background .18s;
+  }
+  .quiz-next-btn.show { display: block; }
+  .quiz-next-btn:hover { background: var(--brown-700); }
+  .quiz-score {
+    text-align: center;
+    padding: 1.5rem 1rem;
+  }
+  .quiz-score .score-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    color: var(--accent);
+    font-weight: 900;
+  }
+  .quiz-score p { font-size: 0.85rem; color: var(--muted); margin-top: 0.3rem; }
+  .quiz-score .restart-btn {
+    margin-top: 1.2rem;
+    background: var(--accent);
+    color: var(--cream);
+    border: none;
+    border-radius: 30px;
+    padding: 0.7rem 2rem;
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    cursor: pointer;
+    width: 100%;
+    transition: background .18s;
+  }
+  .quiz-score .restart-btn:hover { background: var(--brown-700); }
+
+  /* progress bar */
+  .progress-bar-wrap {
+    background: var(--beige-100);
+    border-radius: 20px;
+    height: 6px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    background: var(--gold);
+    height: 100%;
+    border-radius: 20px;
+    transition: width .3s;
+  }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 2rem 1rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-style: italic;
+    border-top: 1px solid var(--beige-200);
+    margin-top: 1rem;
+  }
+
+  /* SUBJECT TABS */
+  .subject-tabs {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0 1rem;
+    margin: 1rem 0 0.2rem;
+    flex-wrap: wrap;
+  }
+  .subject-tab {
+    background: var(--beige-100);
+    border: 1.5px solid var(--beige-200);
+    border-radius: 20px;
+    padding: 0.4rem 1rem;
+    font-family: 'Playfair Display', serif;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .18s;
+  }
+  .subject-tab.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--cream);
+  }
+  .subject-tab:hover:not(.active) { border-color: var(--accent2); color: var(--accent); }
+
+  .section-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 1.2rem 1rem 0.3rem;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1 class="playfair">📚 Revisão — Lucas M</h1>
+  <p>Estados Nacionais Modernos · História</p>
+</header>
+
+<!-- SUBJECT TABS -->
+<div class="subject-tabs">
+  <button class="subject-tab active" onclick="filterSubject('all')">Tudo</button>
+  <button class="subject-tab" onclick="filterSubject('hist')">História</button>
+</div>
+
+<div class="section-label">Conteúdo</div>
+
+<!-- 1. ANTECEDENTES -->
+<div class="section-card" data-subject="hist">
+  <button class="section-btn" onclick="toggle(this)">
+    <span class="icon">⚔️</span>
+    <span style="flex:1">Antecedentes</span>
+    <span class="arrow">▼</span>
+  </button>
+  <div class="section-body">
+    <div class="topic-block">
+      <div class="topic-title">Crise do Feudalismo</div>
+      <ul class="content-list">
+        <li>Crise do feudalismo como sistema político e econômico</li>
+        <li>Enfraquecimento geral da Nobreza</li>
+      </ul>
+    </div>
+    <div class="topic-block">
+      <div class="topic-title">Crise do Século XIV — Problemas Climáticos</div>
+      <ul class="content-list">
+        <li>A <strong>Grande Fome (1315)</strong> — escassez alimentar severa</li>
+        <li class="sub">→ Crise dinástica na França: Inglaterra × França → Flandres (Bélgica) → disputa</li>
+        <li><strong>Guerra dos Cem Anos</strong> — houve períodos de trégua, por isso durou 116 anos</li>
+        <li class="sub">→ Ida para a guerra resultaria também na redução da população europeia <span class="tag">morte</span></li>
+        <li class="sub">→ Igreja: expandir o catolicismo</li>
+        <li class="sub">→ Servos: concessões de perdão</li>
+        <li class="sub">→ Nobres: aquisição de terras</li>
+        <li><strong>Peste Negra (1347–1353)</strong> — Peste Bubônica</li>
+        <li class="sub">→ Pulgas dos ratos → navios comerciais → 1/3 da população morreu; pouco saneamento</li>
+        <li><strong>Revoltas Camponesas</strong> — Senhor feudal aumenta os impostos → revoltas → morte dos camponeses; grandes gastos com estrangeiros</li>
+        <li class="sub">→ Enfraquecimento geral da nobreza</li>
+      </ul>
+    </div>
+    <div class="topic-block">
+      <div class="topic-title">Cruzadas e Expansão Comercial</div>
+      <ul class="content-list">
+        <li>Cruzadas → fracasso, pois Jerusalém continua sob domínio muçulmano</li>
+        <li>Burgueses vêem nas Cruzadas uma oportunidade de fazer comércio; acompanham as expedições para o renascimento comercial (busca por especiarias) <span class="tag">Destaque</span></li>
+        <li>Desenvolvimento de rotas comerciais entre o Ocidente e Oriente → para cidades italianas</li>
+        <li class="sub">→ uso de moedas para as trocas monetárias</li>
+        <li>Surgimento de bancos → formas de evitar o roubo</li>
+        <li>Formação de associações de comerciantes e artesãos</li>
+        <li class="sub">Corporações de Ofício → artesãos (pré-industrial → manufatura)</li>
+        <li class="sub">Ligas / Rotas comerciais / Guildas → organização de comerciantes</li>
+      </ul>
+    </div>
+    <div class="note-box">
+      💡 A centralização política levou à formação dos Estados Nacionais Modernos — o Feudalismo (poderes locais / descentralização) deu lugar ao Absolutismo (Rei / poder nacional / centralização).
+    </div>
+  </div>
+</div>
+
+<!-- 2. CENTRALIZAÇÃO POLÍTICA -->
+<div class="section-card" data-subject="hist">
+  <button class="section-btn" onclick="toggle(this)">
+    <span class="icon">👑</span>
+    <span style="flex:1">Centralização Política</span>
+    <span class="arrow">▼</span>
+  </button>
+  <div class="section-body">
+    <div class="topic-block">
+      <ul class="content-list">
+        <li>Formação das <strong>Monarquias Absolutistas</strong></li>
+        <li>Delimitação de fronteiras</li>
+        <li>Padronização de: pesos, medidas, impostos, moedas, idiomas <span class="tag">monopólio</span></li>
+      </ul>
+    </div>
+    <div class="topic-block">
+      <div class="topic-title">Sistema Econômico: Mercantilismo</div>
+      <div class="diagram">
+        <div class="box">Feudalismo</div>
+        <span class="arrow-r">→</span>
+        <div class="box">Mercantilismo</div>
+        <span class="arrow-r">→</span>
+        <div class="box">Capitalismo</div>
+      </div>
+      <ul class="content-list">
+        <li>Transformação do feudalismo para o mercantilismo</li>
+        <li>Intervencionismo estatal ← o Rei é o governo ← o mercantilismo</li>
+        <li>Metalismo ← acúmulo de ouro e prata ← expansão comercial → expansão marítima</li>
+        <li><strong>Balança Comercial Favorável</strong> (mais venda do que gasto)</li>
+        <li><strong>Exclusivo Metropolitano</strong> → só entre a colônia e a metrópole</li>
+        <li>Relação entre metrópole e colônia → Pacto Colonial</li>
+      </ul>
+      <div class="note-box">📌 OBS.: O mercantilismo é uma fase do Capitalismo.</div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. TEÓRICOS ABSOLUTISTAS -->
+<div class="section-card" data-subject="hist">
+  <button class="section-btn" onclick="toggle(this)">
+    <span class="icon">📖</span>
+    <span style="flex:1">Teóricos Absolutistas</span>
+    <span class="arrow">▼</span>
+  </button>
+  <div class="section-body">
+
+    <div class="topic-block">
+      <div class="topic-title">Nicolau Maquiavel (1469–1527)</div>
+      <ul class="content-list">
+        <li><span class="tag">Local</span> Florença</li>
+        <li><span class="tag">Obra</span> <em>O Príncipe</em> (1513)</li>
+        <li><span class="tag">Conceitos</span> Virtù e Fortuna</li>
+        <li>Realismo Político — sobrepõe a política à moralidade cristã</li>
+      </ul>
+    </div>
+
+    <div class="topic-block">
+      <div class="topic-title">Thomas Hobbes (1588–1679)</div>
+      <ul class="content-list">
+        <li><span class="tag">Local</span> Inglaterra</li>
+        <li><span class="tag">Obra</span> <em>Leviatã</em> (1651)</li>
+        <li>Estado de Natureza: selvagem</li>
+        <li>Contrato Social → justifica o absolutismo</li>
+      </ul>
+    </div>
+
+    <div class="topic-block">
+      <div class="topic-title">Jacques Bossuet (1627–1704)</div>
+      <ul class="content-list">
+        <li><span class="tag">Local</span> França</li>
+        <li>Defensor do absolutismo de direito divino</li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════ -->
+<!-- QUIZ SECTION -->
+<!-- ══════════════════════════════════════════════════ -->
+<div class="section-label" style="margin-top:1.5rem">🎯 Treino — Quiz Rápido</div>
+
+<div class="quiz-section">
+  <h2 class="playfair">🧠 Quiz: Estados Nacionais</h2>
+  <p class="sub">1 tentativa por questão · 4 alternativas · Resposta única</p>
+  <div id="quizStart">
+    <button class="quiz-start-btn" onclick="startQuiz()">Começar Quiz ▶</button>
+  </div>
+  <div id="quizContainer" style="display:none">
+    <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressBar" style="width:0%"></div></div>
+    <div class="quiz-q-num" id="qNum"></div>
+    <div class="quiz-question" id="qText"></div>
+    <div class="quiz-options" id="qOptions"></div>
+    <div class="quiz-feedback" id="qFeedback"></div>
+    <button class="quiz-next-btn" id="qNext" onclick="nextQuestion()">Próxima →</button>
+    <div class="quiz-score" id="qScore" style="display:none"></div>
+  </div>
+</div>
+
+<footer>
+  Revisão · Lucas M &nbsp;|&nbsp; Estados Nacionais Modernos — História &nbsp;·&nbsp; 2025
+</footer>
+
+<script>
+// ── TOGGLE ──
+function toggle(btn) {
+  const body = btn.nextElementSibling;
+  const open = body.classList.toggle('open');
+  btn.classList.toggle('open', open);
+}
+
+// ── SUBJECT FILTER ──
+function filterSubject(sub) {
+  document.querySelectorAll('.subject-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.querySelectorAll('.section-card').forEach(c => {
+    c.style.display = (sub === 'all' || c.dataset.subject === sub) ? '' : 'none';
+  });
+}
+
+// ── QUIZ DATA ──
+const questions = [
+  {
+    q: "Qual sistema econômico surgiu com a transição do feudalismo e se caracteriza pelo acúmulo de metais preciosos e pela balança comercial favorável?",
+    opts: ["Capitalismo industrial", "Mercantilismo", "Socialismo utópico", "Fisiocracia"],
+    ans: 1,
+    exp: "O Mercantilismo é a fase de transição do feudalismo ao capitalismo, com intervenção estatal, acúmulo de ouro/prata e balança comercial favorável."
+  },
+  {
+    q: "Quem escreveu 'O Príncipe' (1513) e é considerado o pai do Realismo Político?",
+    opts: ["Thomas Hobbes", "Jacques Bossuet", "Nicolau Maquiavel", "John Locke"],
+    ans: 2,
+    exp: "Nicolau Maquiavel (1469–1527), nascido em Florença, escreveu O Príncipe em 1513, defendendo a razão de Estado acima da moral cristã."
+  },
+  {
+    q: "A Peste Negra ocorreu entre 1347 e 1353 e foi causada pela Peste Bubônica. Qual foi sua principal consequência demográfica?",
+    opts: ["Crescimento da população europeia", "Morte de cerca de 1/3 da população europeia", "Extinção da nobreza feudal", "Fim das rotas comerciais terrestres"],
+    ans: 1,
+    exp: "A Peste Negra matou aproximadamente 1/3 da população europeia, espalhando-se pelas pulgas de ratos em navios comerciais."
+  },
+  {
+    q: "Thomas Hobbes, em seu 'Leviatã' (1651), definia o Estado de Natureza como:",
+    opts: ["Pacífico e cooperativo entre os homens", "Dominado pela razão divina", "Selvagem, justificando o Contrato Social absolutista", "Igualitário e democrático"],
+    ans: 2,
+    exp: "Para Hobbes, o Estado de Natureza era selvagem ('o homem é o lobo do homem'), o que justificava o Contrato Social em favor do absolutismo."
+  },
+  {
+    q: "O Pacto Colonial era a relação exclusiva de comércio entre:",
+    opts: ["Dois reinos europeus rivais", "Metrópole e colônia (Exclusivo Metropolitano)", "Guildas e corporações de ofício", "Nobres e camponeses"],
+    ans: 1,
+    exp: "O Pacto Colonial (Exclusivo Metropolitano) estabelecia que o comércio da colônia era exclusivo com sua metrópole, impedindo negócios com terceiros."
+  },
+  {
+    q: "A Grande Fome de 1315 foi um dos fatores da Crise do Século XIV. Qual era sua principal causa?",
+    opts: ["Invasão otomana", "Problemas climáticos que destruíram colheitas", "Expansão do mercantilismo", "Revoltas camponesas generalizadas"],
+    ans: 1,
+    exp: "A Grande Fome de 1315 foi causada principalmente por problemas climáticos (frio e chuvas excessivas) que destruíram as colheitas na Europa."
+  },
+  {
+    q: "Qual foi o papel dos burgueses durante as Cruzadas, segundo o conteúdo estudado?",
+    opts: ["Financiaram as cruzadas por fé religiosa", "Acompanharam as expedições para expandir o comércio e buscar especiarias", "Lideraram os exércitos cruzados", "Ficaram na Europa administrando feudos"],
+    ans: 1,
+    exp: "Os burgueses viam nas Cruzadas uma oportunidade de negócios, acompanhando as expedições para expandir o comércio, especialmente de especiarias."
+  },
+  {
+    q: "O surgimento dos bancos na Idade Média teve como principal objetivo:",
+    opts: ["Financiar guerras religiosas", "Evitar o roubo e facilitar trocas monetárias", "Substituir as corporações de ofício", "Controlar o comércio de especiarias"],
+    ans: 1,
+    exp: "Os bancos surgiram como formas de guardar e movimentar dinheiro com segurança, evitando roubos durante o transporte de riquezas."
+  },
+  {
+    q: "A centralização política que levou à formação dos Estados Nacionais Modernos representou a substituição de:",
+    opts: ["Mercantilismo pelo capitalismo", "Poderes locais feudais (descentralização) pelo absolutismo (centralização no Rei)", "Cruzadas por guerras nacionais", "Burguesia pela nobreza"],
+    ans: 1,
+    exp: "O feudalismo tinha poderes descentralizados (nobres locais). Os Estados Nacionais Modernos centralizaram o poder no Rei através do absolutismo."
+  },
+  {
+    q: "Jacques Bossuet (1627–1704), teórico absolutista francês, defendia que o poder do rei vinha:",
+    opts: ["Do povo através de um contrato social", "De conquistas militares", "Diretamente de Deus (direito divino)", "Da burguesia comercial"],
+    ans: 2,
+    exp: "Bossuet defendia o absolutismo de direito divino: o rei recebia seu poder diretamente de Deus, sendo seu representante na Terra."
+  }
+];
+
+let currentQ = 0, score = 0, answered = false;
+
+function startQuiz() {
+  currentQ = 0; score = 0; answered = false;
+  document.getElementById('quizStart').style.display = 'none';
+  document.getElementById('quizContainer').style.display = 'block';
+  document.getElementById('qScore').style.display = 'none';
+  showQuestion();
+}
+
+function showQuestion() {
+  if (currentQ >= questions.length) { showScore(); return; }
+  answered = false;
+  const q = questions[currentQ];
+  const total = questions.length;
+  document.getElementById('qNum').textContent = `Questão ${currentQ+1} de ${total}`;
+  document.getElementById('progressBar').style.width = `${(currentQ/total)*100}%`;
+  document.getElementById('qText').textContent = q.q;
+  const fb = document.getElementById('qFeedback');
+  fb.className = 'quiz-feedback'; fb.textContent = ''; fb.classList.remove('show');
+  const nxt = document.getElementById('qNext');
+  nxt.classList.remove('show');
+
+  // shuffle options keeping track of correct
+  const indices = [0,1,2,3];
+  for (let i=3;i>0;i--){const j=Math.floor(Math.random()*(i+1));[indices[i],indices[j]]=[indices[j],indices[i]];}
+  const shuffled = indices.map(i=>({text:q.opts[i],correct:i===q.ans}));
+
+  const optsEl = document.getElementById('qOptions');
+  optsEl.innerHTML = '';
+  shuffled.forEach((opt,i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt-btn';
+    btn.textContent = opt.text;
+    btn.onclick = () => answer(btn, opt.correct, q.exp, optsEl);
+    optsEl.appendChild(btn);
+  });
+}
+
+function answer(btn, correct, exp, optsEl) {
+  if (answered) return;
+  answered = true;
+  const fb = document.getElementById('qFeedback');
+  const nxt = document.getElementById('qNext');
+  // disable all
+  optsEl.querySelectorAll('button').forEach(b=>{
+    b.disabled = true;
+    if(b===btn) b.classList.add(correct?'correct':'wrong');
+    // show correct answer if wrong
+    if(!correct && b.textContent === questions[currentQ].opts[questions[currentQ].ans]) b.classList.add('correct');
+  });
+  if(correct){ score++; fb.textContent='✅ Correto! '+exp; fb.className='quiz-feedback ok show'; }
+  else { fb.textContent='❌ Errado. '+exp; fb.className='quiz-feedback err show'; }
+  nxt.textContent = currentQ+1 < questions.length ? 'Próxima →' : 'Ver Resultado';
+  nxt.classList.add('show');
+}
+
+function nextQuestion() {
+  currentQ++;
+  showQuestion();
+}
+
+function showScore() {
+  document.getElementById('qNum').textContent='';
+  document.getElementById('progressBar').style.width='100%';
+  document.getElementById('qText').textContent='';
+  document.getElementById('qOptions').innerHTML='';
+  document.getElementById('qFeedback').className='quiz-feedback';
+  document.getElementById('qNext').classList.remove('show');
+  const sc = document.getElementById('qScore');
+  const pct = Math.round((score/questions.length)*100);
+  let emoji = pct>=80?'🏆':pct>=60?'👍':'📚';
+  let msg = pct>=80?'Excelente! Você domina o conteúdo.':pct>=60?'Bom resultado! Revise os erros.':'Continue estudando, você chega lá!';
+  sc.innerHTML = `
+    <div class="score-num">${score}/${questions.length}</div>
+    <p>${emoji} ${pct}% de acerto</p>
+    <p style="margin-top:.4rem;font-style:italic;">${msg}</p>
+    <button class="restart-btn" onclick="startQuiz()">🔄 Tentar Novamente</button>
+  `;
+  sc.style.display='block';
+}
+
+// PWA manifest inject
+const manifest = {
+  name:"Revisão Lucas M",short_name:"Revisão LM",
+  start_url:".",display:"standalone",
+  background_color:"#faf6f0",theme_color:"#c8b89a",
+  icons:[{src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%236b4c2a'/%3E%3Ctext x='50%25' y='55%25' text-anchor='middle' dominant-baseline='middle' font-size='110' fill='%23fdf9f3'%3E📚%3C/text%3E%3C/svg%3E",sizes:"192x192",type:"image/svg+xml"}]
+};
+const blob=new Blob([JSON.stringify(manifest)],{type:'application/json'});
+document.getElementById('manifestPlaceholder').href=URL.createObjectURL(blob);
+</script>
+</body>
+</html>
